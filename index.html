@@ -83,6 +83,21 @@ h2{font-size:22px;margin:22px 0 8px}
 <script>
 {
 const P=[
+["Familj",[
+["Hej pappa / Hej mamma (svärföräldrar)","Con chào ba / Con chào mẹ","kon tjao ba / kon tjao me"],
+["Mår ni bra?","Ba mẹ khỏe không?","ba me khwe khong"],
+["Tack, pappa och mamma","Con cảm ơn ba mẹ","kon kam ön ba me"],
+["Det här är mormor / morfar","Đây là bà ngoại / ông ngoại","daj la ba ngwaj / ong ngwaj"],
+["Jättegott! Jag tar mer","Ngon quá! Con ăn thêm","ngån kwa kon an them"],
+["Jag är mätt","Con no rồi","kon nå roj"],
+["Jag gillar den här rätten","Con thích món này","kon thitj mån naj"],
+["Skål för er hälsa","Chúc ba mẹ sức khỏe","tjok ba me sök khwe"],
+["Ett, två, tre, skål!","Một, hai, ba, dô!","mot haj ba zå"],
+["Det är jättekallt i Sverige","Ở Thụy Điển lạnh lắm","ö thoj di-en lanj lam"],
+["Jag älskar Vietnam","Con yêu Việt Nam","kon i-eo vi-et nam"],
+["Förlåt, jag kan bara lite vietnamesiska","Xin lỗi, con chỉ biết chút tiếng Việt","sin loj kon tji bi-et tjot ti-eng vi-et"],
+["Fråga min fru","Hỏi vợ con đi","hoj vö kon di"],
+["God natt","Chúc ngủ ngon","tjok ngo ngån"]]],
 ["Hälsa",[
 ["Hej","Xin chào","sin tjao"],
 ["Tack / Tack så mycket","Cảm ơn / Cảm ơn nhiều","kam ön / kam ön njeo"],
@@ -147,6 +162,14 @@ const T=[
 ["Taxi","Använd Grab-appen, priset är bestämt i förväg. Taxi på gatan: Vinasun eller Mai Linh."],
 ["Vatten och is","Drick inte kranvatten. Isen på restauranger och kaféer är normalt fabriksis och okej."]
 ];
+const FT=[
+["Ba eller bố","Svärsöner säger ofta ba (söder) eller bố (norr) om svärfar och mẹ om svärmor, och con om sig själv. Fråga din fru vad familjen använder."],
+["Personliga frågor","Frågor om fler barn, boende och jobb är vanliga och inte ohövligt menade. Le och säg Hỏi vợ con đi."],
+["Låt dem berätta","Äldre har upplevt mycket. Fråga hur det var förr hellre än att debattera. Nyfikenhet uppskattas."],
+["Humor fungerar","Försök på vietnamesiska och skratta åt dina misstag. Det bryter isen bättre än perfekt uttal."],
+["Visa bilder","Snö, hemmet, vardagen i Sverige. Bilder fungerar utan tolk."],
+["Mat och dryck","Ta mer när de lägger på. Skål tas ofta många gånger, men du styr själv takten."]
+];
 const SOS=[["Polis","113"],["Brandkår","114"],["Ambulans","115"]];
 const D=[
 ["Phở bò / Phở gà","Nudelsoppa med nötkött / kyckling. Mild, chili och örter vid sidan.",1],
@@ -189,8 +212,8 @@ const PR=[
 ["Grab motorcykel, 5 km",25000,35000,""],
 ["Grab bil, flygplats–centrum Saigon",120000,200000,""]
 ];
-const TABS=["Start","Mina","Adress","Hälsa","Mat","Rätter","Handla","Resa","Barn","Nöd","Sjukhus","Priser","Siffror","Seder"];
-const DESC={Mina:"Dina favoriter och egna fraser",Adress:"Visa adressen för chauffören",Hälsa:"Hej, tack, förlåt",Mat:"Beställa, utan chili, notan",Rätter:"Vad är vad på menyn",Handla:"Pris och pruta",Resa:"Taxi och vägbeskrivning",Barn:"Barnstol, mjölk, varmt vatten",Nöd:"Hjälp, apotek, nödnummer",Sjukhus:"Sjukhus i varje stad",Priser:"Vad saker brukar kosta",Siffror:"Siffror och omräknare",Seder:"Bra att veta"};
+const TABS=["Start","Mina","Familj","Adress","Hälsa","Mat","Rätter","Handla","Resa","Barn","Nöd","Sjukhus","Priser","Siffror","Seder"];
+const DESC={Mina:"Dina favoriter och egna fraser",Familj:"Svärföräldrar, tilltal, skål",Adress:"Visa adressen för chauffören",Hälsa:"Hej, tack, förlåt",Mat:"Beställa, utan chili, notan",Rätter:"Vad är vad på menyn",Handla:"Pris och pruta",Resa:"Taxi och vägbeskrivning",Barn:"Barnstol, mjölk, varmt vatten",Nöd:"Hjälp, apotek, nödnummer",Sjukhus:"Sjukhus i varje stad",Priser:"Vad saker brukar kosta",Siffror:"Siffror och omräknare",Seder:"Bra att veta"};
 let FAV=[],OWN=[];
 try{FAV=JSON.parse(localStorage.getItem("vn_fav")||"[]");OWN=JSON.parse(localStorage.getItem("vn_own")||"[]")}catch(e){}
 const saveF=()=>{try{localStorage.setItem("vn_fav",JSON.stringify(FAV));localStorage.setItem("vn_own",JSON.stringify(OWN))}catch(e){}};
@@ -227,6 +250,7 @@ if(!on(name,s))continue;
 const r=rows.filter(x=>has(s,x));
 if(r.length)h+=`<h2>${esc(name)}</h2>`+r.map(x=>phrase(x)).join("");
 }
+if(on("Familj",s)){const t=FT.filter(x=>has(s,x));if(t.length)h+=`<h2>Med familjen</h2>`+t.map(x=>`<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}
 if(on("Rätter",s)){const r=D.filter(x=>has(s,x));if(r.length)h+=`<h2>Rätter</h2><p class="note">Mild = brukar inte vara stark. Chili läggs oftast till själv.</p>`+r.map(x=>`<div class="tip"><b>${esc(x[0])}${x[2]?' <span class="mild">mild</span>':''}</b>${esc(x[1])}</div>`).join("")}
 if(on("Nöd",s)&&!s)h+=`<h2>Nödnummer</h2>`+SOS.map(x=>`<div class="tip"><b>${esc(x[0])}: <a href="tel:${x[1]}">${x[1]}</a></b></div>`).join("")+`<p class="note">Operatörerna talar mest vietnamesiska. Ofta går det snabbare att ta Grab till sjukhuset.</p>`;
 if(on("Sjukhus",s)||(tab==="Nöd"&&!s)){const r=H.filter(x=>has(s,x));if(r.length)h+=`<h2>Sjukhus</h2><p class="note">Kontrollerat december 2026. Ring gärna innan om det inte är akut.</p>`+r.map(x=>`<div class="ph"><div class="sv">${esc(x[0])} · ${esc(x[1])}</div><div class="vi" style="font-size:17px">${esc(x[2])}</div><div class="pr" style="font-style:normal">${x[3]?`<a href="tel:${esc(x[3].replace(/\s/g,""))}">${esc(x[3])}</a> · `:""}${esc(x[4])}</div><div class="btns">${bigBtn(x[1],x[2])}</div></div>`).join("")}
