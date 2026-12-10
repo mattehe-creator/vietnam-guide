@@ -71,18 +71,13 @@ h2{font-size:22px;margin:22px 0 8px}
 const P=[
 ["Hälsa",[
 ["Hej","Xin chào","sin tjao"],
-["Hej (till man/kvinna lite äldre än du)","Chào anh / Chào chị","tjao anj / tjao tji"],
-["Hej (till yngre, t.ex. servitör)","Chào em","tjao em"],
-["Hej (till äldre man / kvinna, föräldrars ålder)","Chào chú / Chào cô","tjao tjo / tjao ko"],
 ["Tack / Tack så mycket","Cảm ơn / Cảm ơn nhiều","kam ön / kam ön njeo"],
 ["Ingen orsak","Không có gì","khong kå zi"],
 ["Förlåt / Ursäkta","Xin lỗi","sin loj"],
-["Ja (artigt)","Dạ","za","Söder: Dạ. Norr: Vâng"],
+["Ja","Dạ","za"],
 ["Nej","Không","khong"],
-["Hej då","Tạm biệt","tam bi-et"],
 ["Jag förstår inte","Tôi không hiểu","toj khong hi-eo"],
 ["Jag är svensk","Tôi là người Thụy Điển","toj la ngoj thoj di-en"],
-["Min fru är vietnamesiska","Vợ tôi là người Việt","vö toj la ngoj vi-et"],
 ["Var är toaletten?","Nhà vệ sinh ở đâu?","nja ve sinj ö dau"]]],
 ["Mat",[
 ["Jag vill ha den här","Cho tôi cái này","tjå toj kaj naj"],
@@ -90,39 +85,29 @@ const P=[
 ["Hur mycket kostar det?","Bao nhiêu tiền?","bao nji-eo ti-en"],
 ["Inte stark","Không cay","khong kaj"],
 ["Lite stark","Ít cay","it kaj"],
-["Utan is","Không đá","khong da","Norr: Không bỏ đá"],
-["Flaskvatten","Nước suối","nöök soj","Norr: Nước lọc / nước khoáng"],
-["Utan koriander","Không ngò","khong ngå","Norr: Không rau mùi"],
-["Utan glutamat","Không bột ngọt","khong bot ngåt","Norr: Không mì chính"],
+["Utan is","Không đá","khong da"],
+["Flaskvatten","Nước suối","nöök soj"],
+["Utan koriander","Không ngò","khong ngå"],
+["Utan glutamat","Không bột ngọt","khong bot ngåt"],
 ["Vegetariskt","Ăn chay","an tjaj"],
 ["Mycket gott!","Ngon quá!","ngån kwa"],
-["Notan, tack","Tính tiền","tinj ti-en","Norr: Thanh toán"],
-["Iskaffe med kondensmjölk","Cà phê sữa đá","ka fe sö-a da"],
-["Svart iskaffe","Cà phê đen đá","ka fe den da"],
-["Smaklig måltid (sägs före familjemåltid)","Mời cả nhà ăn cơm","möj ka nja an köm"]]],
+["Notan, tack","Tính tiền","tinj ti-en"],
+["Iskaffe med kondensmjölk","Cà phê sữa đá","ka fe sö-a da"]]],
 ["Handla",[
-["För dyrt","Mắc quá","mak kwa","Norr: Đắt quá"],
+["För dyrt","Mắc quá","mak kwa"],
 ["Kan du sänka lite?","Bớt chút đi","böt tjot di"],
-["Billigare?","Rẻ hơn được không?","re hön döök khong"],
 ["Jag tittar bara","Tôi chỉ xem thôi","toj tji sem thoj"],
-["Jag tar den","Tôi lấy cái này","toj laj kaj naj"],
 ["Kan jag betala med kort?","Trả thẻ được không?","tra the döök khong"]]],
 ["Resa",[
 ["Kör till …","Đi đến …","di den"],
-["Stanna här","Dừng ở đây","zöng ö daj","Söder säger ofta: Ngừng ở đây"],
+["Stanna här","Dừng ở đây","zöng ö daj"],
 ["Kör långsammare","Chạy chậm lại","tjaj tjam laj"],
-["Sväng vänster / höger","Quẹo trái / Quẹo phải","kwe-o traj / kwe-o faj","Norr: Rẽ trái / Rẽ phải"],
-["Rakt fram","Đi thẳng","di thang"],
-["Hur långt är det?","Bao xa?","bao sa"],
-["Flygplats","Sân bay","san baj"],
-["Hotell","Khách sạn","khatj san"]]],
+["Sväng vänster / höger","Quẹo trái / Quẹo phải","kwe-o traj / kwe-o faj"],
+["Flygplats","Sân bay","san baj"]]],
 ["Barn",[
 ["Hon är 18 månader","Bé được mười tám tháng","be döök möj tam thang"],
 ["Finns det barnstol?","Có ghế cho em bé không?","kå ge tjå em be khong"],
-["Var kan jag byta blöja?","Thay tã ở đâu?","thaj ta ö dau"],
-["Blöjor","Tã","ta","Söder: tã. Norr: bỉm"],
 ["Mjölk","Sữa","sö-a"],
-["Babyn sover","Bé đang ngủ","be dang ngo"],
 ["Kan vi få varmt vatten?","Cho tôi nước nóng","tjå toj nöök nong"],
 ["Var snälla, rör henne inte","Xin đừng chạm vào bé","sin döng tjam vao be"]]],
 ["Nöd",[
@@ -133,27 +118,20 @@ const P=[
 ["Barnet har feber","Bé bị sốt","be bi sot"],
 ["Barnet kräks / har diarré","Bé bị ói / bị tiêu chảy","be bi oj / bi ti-eo tjaj"],
 ["Jag är allergisk mot …","Tôi bị dị ứng với …","toj bi zi öng vöj"],
-["Det gör ont här","Đau ở đây","dau ö daj"],
-["Polisen","Công an","kong an"]]]
+["Det gör ont här","Đau ở đây","dau ö daj"]]]
 ];
 const NUM=[[1,"một"],[2,"hai"],[3,"ba"],[4,"bốn"],[5,"năm"],[6,"sáu"],[7,"bảy"],[8,"tám"],[9,"chín"],[10,"mười"],[20,"hai mươi"],[50,"năm mươi"],[100,"một trăm"],["1 000","một ngàn"],["10 000","mười ngàn"],["100 000","một trăm ngàn"]];
 const T=[
-["Tilltal efter ålder","Pronomen ändras med ålder: anh/chị till lite äldre, em till yngre, chú/cô till föräldrars ålder, ông/bà till äldre. Fel tilltal är inte farligt, men rätt tilltal märks."],
 ["Två händer","Ge och ta emot saker, pengar och visitkort med båda händerna, särskilt med äldre."],
-["Familjemåltid","Vänta tills den äldsta börjar. Säg \"mời\" (varsågod) till de äldre innan du äter. Man lägger gärna mat i varandras skålar."],
-["Ätpinnar","Stick aldrig ner pinnarna lodrätt i riset, det påminner om rökelse vid begravning. Peka inte med dem."],
 ["Skor","Ta av skorna i hem, ofta i små butiker och spa, och i tempel. Titta efter skohög vid dörren."],
-["Tempel och pagoder","Täck axlar och knän. Peka inte fötterna mot altaret och gå inte mellan någon som ber och altaret."],
+["Tempel och pagoder","Täck axlar och knän. Peka inte fötterna mot altaret."],
 ["Huvud och fötter","Rör inte vuxnas huvuden. Folk kommer däremot gärna nypa barnets kinder och vilja hålla henne, det är vänlighet. Säg vänligt nej om ni inte vill."],
-["Ansikte","Höj inte rösten vid problem. Ett lugnt leende och tålamod löser mer än ilska, som gör att den andra förlorar ansiktet."],
 ["Pruta","Pruta på marknader och hos gatuförsäljare, inte i butiker med fasta priser eller på restaurang. Börja runt hälften på turistmarknader."],
 ["Dricks","Inte förväntat på enkla ställen. Avrunda gärna. Lite dricks till guider, chaufförer och spa uppskattas."],
 ["Sedlar","20 000 och 500 000 đồng är båda blå och lätta att blanda ihop. Priser sägs ofta i tusental: \"50k\" = 50 000 đ."],
 ["Korsa gatan","Gå långsamt och jämnt, spring inte och stanna inte tvärt. Mopederna läser din takt och kör runt dig."],
 ["Taxi","Använd Grab-appen, priset är bestämt i förväg. Taxi på gatan: Vinasun eller Mai Linh."],
-["Vatten och is","Drick inte kranvatten. Isen på restauranger och kaféer är normalt fabriksis och okej."],
-["Dialekt","Saigon, Phu Quoc och Da Lat talar sydlig dialekt, Da Nang centralvietnamesiska. Sidan visar sydliga ord först där de skiljer sig."],
-["Väder (ungefärligt)","Saigon och Phu Quoc: torrt och varmt. Da Nang: regnperiod, svalare. Da Lat: kalla kvällar, ta med jacka."]
+["Vatten och is","Drick inte kranvatten. Isen på restauranger och kaféer är normalt fabriksis och okej."]
 ];
 const SOS=[["Polis","113"],["Brandkår","114"],["Ambulans","115"]];
 const TABS=["Allt",...P.map(p=>p[0]),"Siffror","Seder"];
@@ -178,7 +156,7 @@ if(!r.length)continue;
 h+=`<h2>${esc(name)}</h2>`+r.map(phrase).join("");
 }
 if((tab==="Siffror"||tab==="Allt")&&!s){
-h+=`<h2>Siffror och pengar</h2><p class="note">Söder säger ngàn för tusen, norr nghìn.</p><div class="num">${NUM.map(n=>`<div><b>${esc(n[0])}</b>${esc(n[1])}</div>`).join("")}</div>
+h+=`<h2>Siffror och pengar</h2><div class="num">${NUM.map(n=>`<div><b>${esc(n[0])}</b>${esc(n[1])}</div>`).join("")}</div>
 <div class="conv"><label for="vnd">Pris i đồng</label><input id="vnd" inputmode="numeric" placeholder="t.ex. 50000"><label for="rate">Đồng per krona (kolla dagens kurs)</label><input id="rate" inputmode="decimal" value="${esc(rate)}"><div class="out" id="out">0 kr</div></div>`;
 }
 if((tab==="Seder"||tab==="Allt")||s){
