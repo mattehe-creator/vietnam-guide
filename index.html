@@ -53,6 +53,12 @@ h2{font-size:22px;margin:22px 0 8px}
 .conv label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
 .conv input{width:100%;font-size:18px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .conv .out{font-size:clamp(24px,7vw,34px);font-weight:800;margin-top:10px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.grid button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;min-height:84px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.grid button:first-child{grid-column:1/-1;background:var(--red);color:#fff;border-color:var(--red)}
+.grid b{display:block;font-size:18px}.grid span{font-size:13px;opacity:.8;line-height:1.3;display:block;margin-top:3px}
+.btns button.on{background:var(--gold);color:#22160f;border-color:var(--gold)}
+.btns button[data-fav]{font-size:20px}
 .mild{font-size:12px;font-weight:600;background:var(--gold);color:#22160f;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .pt{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
 .pt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -183,10 +189,12 @@ const PR=[
 ["Grab motorcykel, 5 km",25000,35000,""],
 ["Grab bil, flygplats–centrum Saigon",120000,200000,""]
 ];
-const TABS=["Allt","Adress",...P.map(p=>p[0]),"Rätter","Sjukhus","Priser","Siffror","Seder"];
-let tab="Allt";
-try{tab=localStorage.getItem("vn_tab")||"Allt"}catch(e){}
-if(!TABS.includes(tab))tab="Allt";
+const TABS=["Start","Mina","Adress","Hälsa","Mat","Rätter","Handla","Resa","Barn","Nöd","Sjukhus","Priser","Siffror","Seder"];
+const DESC={Mina:"Dina favoriter och egna fraser",Adress:"Visa adressen för chauffören",Hälsa:"Hej, tack, förlåt",Mat:"Beställa, utan chili, notan",Rätter:"Vad är vad på menyn",Handla:"Pris och pruta",Resa:"Taxi och vägbeskrivning",Barn:"Barnstol, mjölk, varmt vatten",Nöd:"Hjälp, apotek, nödnummer",Sjukhus:"Sjukhus i varje stad",Priser:"Vad saker brukar kosta",Siffror:"Siffror och omräknare",Seder:"Bra att veta"};
+let FAV=[],OWN=[];
+try{FAV=JSON.parse(localStorage.getItem("vn_fav")||"[]");OWN=JSON.parse(localStorage.getItem("vn_own")||"[]")}catch(e){}
+const saveF=()=>{try{localStorage.setItem("vn_fav",JSON.stringify(FAV));localStorage.setItem("vn_own",JSON.stringify(OWN))}catch(e){}};
+let tab=(FAV.length||OWN.length)?"Mina":"Start";
 let rate=2700;
 try{rate=+localStorage.getItem("vn_rate")||2700}catch(e){}
 let AD=[];
@@ -200,11 +208,15 @@ const tabs=document.getElementById("tabs"),main=document.getElementById("main"),
 function drawTabs(){tabs.innerHTML=TABS.map(t=>`<button aria-pressed="${t===tab}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}
 let idx=[];
 const bigBtn=(sv,vi)=>{idx.push([sv,vi]);return `<button data-big="${idx.length-1}" aria-label="Visa stort">Visa</button>`};
-function phrase(r){const b=bigBtn(r[0],r[1]);const i=idx.length-1;return `<div class="ph"><div class="sv">${esc(r[0])}</div><div class="vi">${esc(r[1])}</div><div class="pr">ungefär: ${esc(r[2])}</div><div class="btns">${b}<button data-say="${i}" aria-label="Läs upp">Läs</button></div></div>`}
+function phrase(r,own){const b=bigBtn(r[0],r[1]);const i=idx.length-1;const f=FAV.includes(r[1]);const last=own!==undefined?`<button data-delo="${own}" aria-label="Ta bort">Ta bort</button>`:`<button data-fav="${esc(r[1])}" class="${f?"on":""}" aria-label="${f?"Ta bort favorit":"Spara som favorit"}">${f?"★":"☆"}</button>`;return `<div class="ph"><div class="sv">${esc(r[0])}</div><div class="vi">${esc(r[1])}</div>${r[2]?`<div class="pr">ungefär: ${esc(r[2])}</div>`:""}<div class="btns">${b}<button data-say="${i}" aria-label="Läs upp">Läs</button>${last}</div></div>`}
 const has=(s,a)=>!s||norm(a.join(" ")).includes(s);
-const on=(name,s)=>s||tab==="Allt"||tab===name;
+const on=(name,s)=>s||tab===name;
 function render(){
 idx=[];const s=norm(q.value.trim());let h="";
+if(tab==="Start"&&!s)h+=`<div class="grid">${TABS.slice(1).map(t=>`<button data-go="${esc(t)}"><b>${esc(t)}</b><span>${esc(DESC[t]||"")}</span></button>`).join("")}</div>`;
+if(on("Mina",s)){const fav=P.flatMap(p=>p[1]).filter(r=>FAV.includes(r[1])&&has(s,r));const own=OWN.map((o,i)=>[o.sv,o.vi,"",i]).filter(r=>has(s,r.slice(0,2)));
+if(fav.length||own.length||!s)h+=`<h2>Mina fraser</h2>`+fav.map(r=>phrase(r)).join("")+own.map(r=>phrase(r,r[3])).join("")+(!s&&!fav.length&&!own.length?`<p class="note">Tryck på stjärnan vid en fras så hamnar den här.</p>`:"");
+if(!s)h+=`<div class="conv"><label for="osv">Egen fras på svenska</label><input id="osv" autocomplete="off"><label for="ovi">På vietnamesiska</label><input id="ovi" autocomplete="off"><button id="addO" class="add">Spara fras</button></div>`}
 if(tab==="Adress"&&!s){
 h+=`<h2>Adresser</h2><p class="note">Sparas bara i den här telefonen. Tryck Visa och vänd skärmen mot chauffören.</p>`+
 (AD.length?AD.map((a,i)=>`<div class="ph"><div class="sv">${esc(a.n)}</div><div class="vi">${esc(a.a)}</div><div class="btns">${bigBtn("Cho tôi đến địa chỉ này. Cảm ơn!",a.a)}<button data-del="${i}" aria-label="Ta bort">Ta bort</button></div></div>`).join(""):`<p class="note">Inga adresser än. Be gärna Tao skriva in dem på vietnamesiska.</p>`)+
@@ -213,7 +225,7 @@ h+=`<h2>Adresser</h2><p class="note">Sparas bara i den här telefonen. Tryck Vis
 for(const [name,rows] of P){
 if(!on(name,s))continue;
 const r=rows.filter(x=>has(s,x));
-if(r.length)h+=`<h2>${esc(name)}</h2>`+r.map(phrase).join("");
+if(r.length)h+=`<h2>${esc(name)}</h2>`+r.map(x=>phrase(x)).join("");
 }
 if(on("Rätter",s)){const r=D.filter(x=>has(s,x));if(r.length)h+=`<h2>Rätter</h2><p class="note">Mild = brukar inte vara stark. Chili läggs oftast till själv.</p>`+r.map(x=>`<div class="tip"><b>${esc(x[0])}${x[2]?' <span class="mild">mild</span>':''}</b>${esc(x[1])}</div>`).join("")}
 if(on("Nöd",s)&&!s)h+=`<h2>Nödnummer</h2>`+SOS.map(x=>`<div class="tip"><b>${esc(x[0])}: <a href="tel:${x[1]}">${x[1]}</a></b></div>`).join("")+`<p class="note">Operatörerna talar mest vietnamesiska. Ofta går det snabbare att ta Grab till sjukhuset.</p>`;
@@ -227,6 +239,8 @@ if(on("Seder",s)){const t=T.filter(x=>has(s,x));if(t.length)h+=`<h2>Seder och br
 main.innerHTML=h||`<p class="empty">Inget hittades.</p>`;
 const v=document.getElementById("vnd"),rt=document.getElementById("rate"),o=document.getElementById("out");
 if(v){const c=()=>{const n=+(v.value.replace(/[^\d]/g,""))||0;const r=+rt.value.replace(",",".")||rate;rate=r;try{localStorage.setItem("vn_rate",r)}catch(e){}o.textContent=kr(n)};v.oninput=c;rt.oninput=c;}
+const ob=document.getElementById("addO");
+if(ob)ob.onclick=()=>{const a=document.getElementById("osv").value.trim(),b=document.getElementById("ovi").value.trim();if(!b)return;OWN.push({sv:a||"Egen fras",vi:b});saveF();render()};
 const ab=document.getElementById("addA");
 if(ab)ab.onclick=()=>{const n=document.getElementById("an").value.trim(),a=document.getElementById("aa").value.trim();if(!a)return;AD.push({n:n||"Adress",a});saveAD();render()};
 }
@@ -236,6 +250,9 @@ const big=document.getElementById("big");
 main.addEventListener("click",e=>{
 const b=e.target.closest("button");if(!b)return;
 if(b.dataset.big){const r=idx[+b.dataset.big];document.getElementById("bigv").textContent=r[1];document.getElementById("bigs").textContent=r[0];big.classList.add("on")}
+if(b.dataset.go){tab=b.dataset.go;try{localStorage.setItem("vn_tab",tab)}catch(x){}drawTabs();render();window.scrollTo(0,0);return}
+if(b.dataset.fav){const v=b.dataset.fav,i=FAV.indexOf(v);if(i<0)FAV.push(v);else FAV.splice(i,1);saveF();const y=window.scrollY;render();window.scrollTo(0,y);return}
+if(b.dataset.delo){if(b.dataset.sure){OWN.splice(+b.dataset.delo,1);saveF();render()}else{b.dataset.sure=1;b.textContent="Säker?"}return}
 if(b.dataset.del){const i=+b.dataset.del;if(b.dataset.sure){AD.splice(i,1);saveAD();render()}else{b.dataset.sure=1;b.textContent="Säker?"}}
 if(b.dataset.say){const r=idx[+b.dataset.say];try{const u=new SpeechSynthesisUtterance(r[1].replace(/…/g,""));u.lang="vi-VN";u.rate=.8;const vv=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("vi"));if(vv)u.voice=vv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){b.textContent="–"}}
 });
