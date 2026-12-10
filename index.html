@@ -53,6 +53,14 @@ h2{font-size:22px;margin:22px 0 8px}
 .conv label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
 .conv input{width:100%;font-size:18px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .conv .out{font-size:clamp(24px,7vw,34px);font-weight:800;margin-top:10px;white-space:nowrap}
+.mild{font-size:12px;font-weight:600;background:var(--gold);color:#22160f;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.pt{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+.pt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.pt td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.pt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.add{margin-top:12px;min-height:44px;width:100%;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.ph a,.tip a{color:var(--red)}
+#big .v{overflow-wrap:anywhere}
 .empty{color:var(--mute);padding:20px 0}
 </style>
 <main id="main"></main>
@@ -134,39 +142,93 @@ const T=[
 ["Vatten och is","Drick inte kranvatten. Isen på restauranger och kaféer är normalt fabriksis och okej."]
 ];
 const SOS=[["Polis","113"],["Brandkår","114"],["Ambulans","115"]];
-const TABS=["Allt",...P.map(p=>p[0]),"Siffror","Seder"];
+const D=[
+["Phở bò / Phở gà","Nudelsoppa med nötkött / kyckling. Mild, chili och örter vid sidan.",1],
+["Hủ tiếu","Sydlig nudelsoppa med fläsk eller skaldjur. Mild.",1],
+["Cháo","Risgröt med kyckling, fisk eller fläsk. Mild, bra för barn.",1],
+["Cơm gà","Kycklingris, typiskt i Da Nang. Mild.",1],
+["Bánh mì","Baguette med kött, paté och grönsaker. Säg không cay om du vill slippa chili.",0],
+["Cơm tấm","Brutet ris med grillat fläsk (sườn), Saigons klassiker. Mild.",1],
+["Bún thịt nướng","Kalla risnudlar med grillat fläsk, örter och fisksås.",0],
+["Bún bò Huế","Nudelsoppa med nötkött och citrongräs. Ofta stark.",0],
+["Mì Quảng","Da Nangs nudlar med lite buljong, räkor och fläsk.",0],
+["Gỏi cuốn","Färska vårrullar med räkor och fläsk, doppas i sås. Mild.",1],
+["Chả giò","Friterade vårrullar.",1],
+["Bánh xèo","Krispig pannkaka med räkor och fläsk, rullas i salladsblad.",0],
+["Bánh căn","Små rispannkakor med ägg, typiskt i Da Lat.",0],
+["Bánh tráng nướng","Grillat rispapper med ägg och fyllning, \"vietnamesisk pizza\", Da Lat.",0],
+["Gỏi cá trích","Sallad med rå sill, Phu Quocs specialitet.",0],
+["Lẩu","Hotpot att dela. Fråga om det är starkt.",0],
+["Chè","Söt efterrätt med bönor, gelé och kokosmjölk.",1],
+["Sinh tố / Nước mía / Nước dừa","Smoothie / sockerrörsjuice / kokosvatten.",1]
+];
+const H=[
+["Saigon","FV Hospital (Bệnh viện FV)","6 Nguyễn Lương Bằng, Tân Mỹ, TP. Hồ Chí Minh","028 3511 3500","Akut dygnet runt, även för barn, engelska. Växel 028 3511 3333."],
+["Saigon","Vinmec Central Park","208 Nguyễn Hữu Cảnh, Thạnh Mỹ Tây, TP. Hồ Chí Minh","028 3622 1166","Akut dygnet runt, engelska."],
+["Da Nang","Vinmec Đà Nẵng","30 Tháng 4, Hòa Cường, Đà Nẵng","0236 3711 111","Akut dygnet runt, barnavdelning, engelska."],
+["Da Nang","Family Medical Practice","96-98 Nguyễn Văn Linh, Hải Châu, Đà Nẵng","0236 3582 699","Internationell klinik med jourlinje nattetid."],
+["Phu Quoc","Vinmec Phú Quốc","Bãi Dài, Gành Dầu, Phú Quốc","0297 3985 588","Akut dygnet runt, engelska. Ligger långt norrut på ön."],
+["Phu Quoc","Bệnh viện Đa khoa Phú Quốc","128 đường 30/4, Dương Đông, Phú Quốc","0297 3846 972","Offentligt, centralt, mest vietnamesiska."],
+["Da Lat","Bệnh viện Hoàn Mỹ Đà Lạt","Đồi Long Thọ, Xuân Hương, Đà Lạt","1800 6381","Privat, akut dygnet runt. Lite engelska. Inget internationellt sjukhus i Da Lat."],
+["Da Lat","Bệnh viện Đa khoa tỉnh Lâm Đồng","1 Phạm Ngọc Thạch, Đà Lạt","","Provinssjukhus, akut dygnet runt."]
+];
+const PR=[
+["Phở på gatukök",40000,60000,"Dyrast i Saigon"],
+["Bánh mì",15000,45000,"Turistgator högst"],
+["Cơm tấm / bún",35000,60000,""],
+["Iskaffe (cà phê sữa đá)",20000,30000,"Kedjekaféer mer"],
+["Juice / sinh tố",15000,40000,""],
+["Öl på bar",25000,50000,""],
+["Grab bil, 5 km",60000,90000,"Startavgift ca 25 000 för 2 km"],
+["Grab motorcykel, 5 km",25000,35000,""],
+["Grab bil, flygplats–centrum Saigon",120000,200000,""]
+];
+const TABS=["Allt","Adress",...P.map(p=>p[0]),"Rätter","Sjukhus","Priser","Siffror","Seder"];
 let tab="Allt";
 try{tab=localStorage.getItem("vn_tab")||"Allt"}catch(e){}
 if(!TABS.includes(tab))tab="Allt";
 let rate=2700;
 try{rate=+localStorage.getItem("vn_rate")||2700}catch(e){}
+let AD=[];
+try{AD=JSON.parse(localStorage.getItem("vn_addr")||"[]")}catch(e){AD=[]}
+const saveAD=()=>{try{localStorage.setItem("vn_addr",JSON.stringify(AD))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+const kr=n=>{const v=n/rate;return v.toLocaleString("sv-SE",{maximumFractionDigits:v<10?1:0})+" kr"};
+const vnd=n=>n.toLocaleString("sv-SE")+" đ";
 const tabs=document.getElementById("tabs"),main=document.getElementById("main"),q=document.getElementById("q");
 function drawTabs(){tabs.innerHTML=TABS.map(t=>`<button aria-pressed="${t===tab}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}
 let idx=[];
-function phrase(r){idx.push(r);const i=idx.length-1;return `<div class="ph"><div class="sv">${esc(r[0])}</div><div class="vi">${esc(r[1])}</div><div class="pr">ungefär: ${esc(r[2])}</div>${r[3]?`<div class="alt">${esc(r[3])}</div>`:""}<div class="btns"><button data-big="${i}" aria-label="Visa stort">Visa</button><button data-say="${i}" aria-label="Läs upp">Läs</button></div></div>`}
+const bigBtn=(sv,vi)=>{idx.push([sv,vi]);return `<button data-big="${idx.length-1}" aria-label="Visa stort">Visa</button>`};
+function phrase(r){const b=bigBtn(r[0],r[1]);const i=idx.length-1;return `<div class="ph"><div class="sv">${esc(r[0])}</div><div class="vi">${esc(r[1])}</div><div class="pr">ungefär: ${esc(r[2])}</div><div class="btns">${b}<button data-say="${i}" aria-label="Läs upp">Läs</button></div></div>`}
+const has=(s,a)=>!s||norm(a.join(" ")).includes(s);
+const on=(name,s)=>s||tab==="Allt"||tab===name;
 function render(){
 idx=[];const s=norm(q.value.trim());let h="";
-const showAll=tab==="Allt"||s;
+if(tab==="Adress"&&!s){
+h+=`<h2>Adresser</h2><p class="note">Sparas bara i den här telefonen. Tryck Visa och vänd skärmen mot chauffören.</p>`+
+(AD.length?AD.map((a,i)=>`<div class="ph"><div class="sv">${esc(a.n)}</div><div class="vi">${esc(a.a)}</div><div class="btns">${bigBtn("Cho tôi đến địa chỉ này. Cảm ơn!",a.a)}<button data-del="${i}" aria-label="Ta bort">Ta bort</button></div></div>`).join(""):`<p class="note">Inga adresser än. Be gärna Tao skriva in dem på vietnamesiska.</p>`)+
+`<div class="conv"><label for="an">Namn, t.ex. Hotell Saigon</label><input id="an" autocomplete="off"><label for="aa">Adress</label><input id="aa" autocomplete="off"><button id="addA" class="add">Spara adress</button></div>`;
+}
 for(const [name,rows] of P){
-if(!showAll&&tab!==name)continue;
-const r=s?rows.filter(x=>norm(x.join(" ")).includes(s)):rows;
-if(!r.length)continue;
-h+=`<h2>${esc(name)}</h2>`+r.map(phrase).join("");
+if(!on(name,s))continue;
+const r=rows.filter(x=>has(s,x));
+if(r.length)h+=`<h2>${esc(name)}</h2>`+r.map(phrase).join("");
 }
-if((tab==="Siffror"||tab==="Allt")&&!s){
+if(on("Rätter",s)){const r=D.filter(x=>has(s,x));if(r.length)h+=`<h2>Rätter</h2><p class="note">Mild = brukar inte vara stark. Chili läggs oftast till själv.</p>`+r.map(x=>`<div class="tip"><b>${esc(x[0])}${x[2]?' <span class="mild">mild</span>':''}</b>${esc(x[1])}</div>`).join("")}
+if(on("Nöd",s)&&!s)h+=`<h2>Nödnummer</h2>`+SOS.map(x=>`<div class="tip"><b>${esc(x[0])}: <a href="tel:${x[1]}">${x[1]}</a></b></div>`).join("")+`<p class="note">Operatörerna talar mest vietnamesiska. Ofta går det snabbare att ta Grab till sjukhuset.</p>`;
+if(on("Sjukhus",s)||(tab==="Nöd"&&!s)){const r=H.filter(x=>has(s,x));if(r.length)h+=`<h2>Sjukhus</h2><p class="note">Kontrollerat december 2026. Ring gärna innan om det inte är akut.</p>`+r.map(x=>`<div class="ph"><div class="sv">${esc(x[0])} · ${esc(x[1])}</div><div class="vi" style="font-size:17px">${esc(x[2])}</div><div class="pr" style="font-style:normal">${x[3]?`<a href="tel:${esc(x[3].replace(/\s/g,""))}">${esc(x[3])}</a> · `:""}${esc(x[4])}</div><div class="btns">${bigBtn(x[1],x[2])}</div></div>`).join("")}
+if(on("Priser",s)){const r=PR.filter(x=>has(s,[x[0],x[3]]));if(r.length)h+=`<h2>Rimliga priser</h2><p class="note">Riktvärden 2026. Saigon och turistgator ligger högst.</p><table class="pt">`+r.map(x=>`<tr><td>${esc(x[0])}${x[3]?`<small>${esc(x[3])}</small>`:""}</td><td>${vnd(x[1])}–${vnd(x[2])}<small>${kr(x[1])}–${kr(x[2])}</small></td></tr>`).join("")+`</table>`}
+if(on("Siffror",s)&&!s){
 h+=`<h2>Siffror och pengar</h2><div class="num">${NUM.map(n=>`<div><b>${esc(n[0])}</b>${esc(n[1])}</div>`).join("")}</div>
-<div class="conv"><label for="vnd">Pris i đồng</label><input id="vnd" inputmode="numeric" placeholder="t.ex. 50000"><label for="rate">Đồng per krona (kolla dagens kurs)</label><input id="rate" inputmode="decimal" value="${esc(rate)}"><div class="out" id="out">0 kr</div></div>`;
+<div class="conv"><label for="vnd">Pris i đồng</label><input id="vnd" inputmode="numeric" placeholder="t.ex. 50000"><label for="rate">Đồng per krona (ca 2 700 i december 2026)</label><input id="rate" inputmode="decimal" value="${esc(rate)}"><div class="out" id="out">0 kr</div></div>`;
 }
-if((tab==="Seder"||tab==="Allt")||s){
-const t=s?T.filter(x=>norm(x.join(" ")).includes(s)):T;
-if(t.length)h+=`<h2>Seder och bra att veta</h2>`+t.map(x=>`<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("");
-}
-if(!s&&(tab==="Nöd"||tab==="Allt"))h+=`<h2>Nödnummer</h2>`+SOS.map(x=>`<div class="tip"><b>${esc(x[0])}: ${esc(x[1])}</b></div>`).join("");
+if(on("Seder",s)){const t=T.filter(x=>has(s,x));if(t.length)h+=`<h2>Seder och bra att veta</h2>`+t.map(x=>`<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}
 main.innerHTML=h||`<p class="empty">Inget hittades.</p>`;
 const v=document.getElementById("vnd"),rt=document.getElementById("rate"),o=document.getElementById("out");
-if(v){const c=()=>{const n=+(v.value.replace(/[^\d]/g,""))||0;const r=+rt.value.replace(",",".")||rate;rate=r;try{localStorage.setItem("vn_rate",r)}catch(e){}o.textContent=(n/r).toLocaleString("sv-SE",{maximumFractionDigits:n/r<10?1:0})+" kr"};v.oninput=c;rt.oninput=c;}
+if(v){const c=()=>{const n=+(v.value.replace(/[^\d]/g,""))||0;const r=+rt.value.replace(",",".")||rate;rate=r;try{localStorage.setItem("vn_rate",r)}catch(e){}o.textContent=kr(n)};v.oninput=c;rt.oninput=c;}
+const ab=document.getElementById("addA");
+if(ab)ab.onclick=()=>{const n=document.getElementById("an").value.trim(),a=document.getElementById("aa").value.trim();if(!a)return;AD.push({n:n||"Adress",a});saveAD();render()};
 }
 tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;try{localStorage.setItem("vn_tab",tab)}catch(x){}q.value="";drawTabs();render();window.scrollTo(0,0)});
 q.addEventListener("input",render);
@@ -174,6 +236,7 @@ const big=document.getElementById("big");
 main.addEventListener("click",e=>{
 const b=e.target.closest("button");if(!b)return;
 if(b.dataset.big){const r=idx[+b.dataset.big];document.getElementById("bigv").textContent=r[1];document.getElementById("bigs").textContent=r[0];big.classList.add("on")}
+if(b.dataset.del){const i=+b.dataset.del;if(b.dataset.sure){AD.splice(i,1);saveAD();render()}else{b.dataset.sure=1;b.textContent="Säker?"}}
 if(b.dataset.say){const r=idx[+b.dataset.say];try{const u=new SpeechSynthesisUtterance(r[1].replace(/…/g,""));u.lang="vi-VN";u.rate=.8;const vv=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("vi"));if(vv)u.voice=vv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){b.textContent="–"}}
 });
 document.getElementById("bigx").addEventListener("click",()=>big.classList.remove("on"));
