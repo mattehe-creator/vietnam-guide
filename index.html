@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam fickguide</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b3261e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: varm, praktisk, snabb att använda på gatan
+   IDEA: en lackerad fickparlör, flikar som i en liten handbok
+   PICTURE: själva parlören, med stor visningsläge att vända mot säljaren
+   COLOUR/TYPE: lackrött, saffransgult accent, varmvit grund; Be Vietnam Pro
+   LAYOUT: rubrik, sök, flikar, kort i en kolumn */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#17110f);--ink:light-dark(#22160f,#f5ece2);--mute:light-dark(#6e5d52,#bfae9f);--card:light-dark(#fff,#241a16);--line:light-dark(#ead9c6,#3a2b24);--red:#b3261e;--gold:#f2b134}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 18px}
+header h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+#q{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#q:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header><h1>Vietnam i fickan</h1><p>Fraser, siffror och seder. Fungerar utan nät. Uppdateras själv när du har nät.</p></header>
+<div class="tools"><input id="q" type="search" placeholder="Sök på svenska eller vietnamesiska" autocomplete="off"><div class="tabs" id="tabs"></div></div>
+
+<style>
+main{padding:14px max(5vw,16px) 60px;max-width:760px;margin:0 auto}
+h2{font-size:22px;margin:22px 0 8px}
+.note{color:var(--mute);font-size:14px;margin:0 0 10px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.ph .sv{font-size:14px;color:var(--mute)}
+.ph .vi{font-size:20px;font-weight:600;line-height:1.25}
+.ph .pr{font-size:13px;color:var(--mute);font-style:italic}
+.ph .alt{font-size:13px;color:var(--red)}
+.btns{grid-row:1/span 4;grid-column:2;display:flex;flex-direction:column;gap:6px}
+.btns button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;font-weight:600}
+.tip{background:var(--card);border-left:4px solid var(--gold);border-radius:4px 12px 12px 4px;padding:10px 14px;margin:8px 0}
+.tip b{display:block}
+.num{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.num div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.num b{font-size:22px;display:block}
+.conv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.conv label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.conv input{width:100%;font-size:18px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.conv .out{font-size:clamp(24px,7vw,34px);font-weight:800;margin-top:10px;white-space:nowrap}
+.empty{color:var(--mute);padding:20px 0}
+</style>
+<main id="main"></main>
+
+<style>
+#big{position:fixed;inset:0;z-index:20;background:var(--red);color:#fff;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}
+#big.on{display:flex}
+#big .v{font-size:clamp(36px,11vw,72px);font-weight:800;line-height:1.15}
+#big .s{margin-top:16px;font-size:18px;opacity:.85}
+#big button{margin-top:28px;align-self:center;min-height:48px;padding:0 24px;border-radius:24px;border:0;background:#fff;color:var(--red);font-weight:700;font-size:16px}
+</style>
+<div id="big" role="dialog" aria-modal="true"><div class="v" id="bigv"></div><div class="s" id="bigs"></div><button id="bigx">Stäng</button></div>
+
+<script>
+{
+const P=[
+["Hälsa",[
+["Hej","Xin chào","sin tjao"],
+["Hej (till man/kvinna lite äldre än du)","Chào anh / Chào chị","tjao anj / tjao tji"],
+["Hej (till yngre, t.ex. servitör)","Chào em","tjao em"],
+["Hej (till äldre man / kvinna, föräldrars ålder)","Chào chú / Chào cô","tjao tjo / tjao ko"],
+["Tack / Tack så mycket","Cảm ơn / Cảm ơn nhiều","kam ön / kam ön njeo"],
+["Ingen orsak","Không có gì","khong kå zi"],
+["Förlåt / Ursäkta","Xin lỗi","sin loj"],
+["Ja (artigt)","Dạ","za","Söder: Dạ. Norr: Vâng"],
+["Nej","Không","khong"],
+["Hej då","Tạm biệt","tam bi-et"],
+["Jag förstår inte","Tôi không hiểu","toj khong hi-eo"],
+["Jag är svensk","Tôi là người Thụy Điển","toj la ngoj thoj di-en"],
+["Min fru är vietnamesiska","Vợ tôi là người Việt","vö toj la ngoj vi-et"],
+["Var är toaletten?","Nhà vệ sinh ở đâu?","nja ve sinj ö dau"]]],
+["Mat",[
+["Jag vill ha den här","Cho tôi cái này","tjå toj kaj naj"],
+["Två portioner","Cho tôi hai phần","tjå toj haj fan"],
+["Hur mycket kostar det?","Bao nhiêu tiền?","bao nji-eo ti-en"],
+["Inte stark","Không cay","khong kaj"],
+["Lite stark","Ít cay","it kaj"],
+["Utan is","Không đá","khong da","Norr: Không bỏ đá"],
+["Flaskvatten","Nước suối","nöök soj","Norr: Nước lọc / nước khoáng"],
+["Utan koriander","Không ngò","khong ngå","Norr: Không rau mùi"],
+["Utan glutamat","Không bột ngọt","khong bot ngåt","Norr: Không mì chính"],
+["Vegetariskt","Ăn chay","an tjaj"],
+["Mycket gott!","Ngon quá!","ngån kwa"],
+["Notan, tack","Tính tiền","tinj ti-en","Norr: Thanh toán"],
+["Iskaffe med kondensmjölk","Cà phê sữa đá","ka fe sö-a da"],
+["Svart iskaffe","Cà phê đen đá","ka fe den da"],
+["Smaklig måltid (sägs före familjemåltid)","Mời cả nhà ăn cơm","möj ka nja an köm"]]],
+["Handla",[
+["För dyrt","Mắc quá","mak kwa","Norr: Đắt quá"],
+["Kan du sänka lite?","Bớt chút đi","böt tjot di"],
+["Billigare?","Rẻ hơn được không?","re hön döök khong"],
+["Jag tittar bara","Tôi chỉ xem thôi","toj tji sem thoj"],
+["Jag tar den","Tôi lấy cái này","toj laj kaj naj"],
+["Kan jag betala med kort?","Trả thẻ được không?","tra the döök khong"]]],
+["Resa",[
+["Kör till …","Đi đến …","di den"],
+["Stanna här","Dừng ở đây","zöng ö daj","Söder säger ofta: Ngừng ở đây"],
+["Kör långsammare","Chạy chậm lại","tjaj tjam laj"],
+["Sväng vänster / höger","Quẹo trái / Quẹo phải","kwe-o traj / kwe-o faj","Norr: Rẽ trái / Rẽ phải"],
+["Rakt fram","Đi thẳng","di thang"],
+["Hur långt är det?","Bao xa?","bao sa"],
+["Flygplats","Sân bay","san baj"],
+["Hotell","Khách sạn","khatj san"]]],
+["Barn",[
+["Hon är 18 månader","Bé được mười tám tháng","be döök möj tam thang"],
+["Finns det barnstol?","Có ghế cho em bé không?","kå ge tjå em be khong"],
+["Var kan jag byta blöja?","Thay tã ở đâu?","thaj ta ö dau"],
+["Blöjor","Tã","ta","Söder: tã. Norr: bỉm"],
+["Mjölk","Sữa","sö-a"],
+["Babyn sover","Bé đang ngủ","be dang ngo"],
+["Kan vi få varmt vatten?","Cho tôi nước nóng","tjå toj nöök nong"],
+["Var snälla, rör henne inte","Xin đừng chạm vào bé","sin döng tjam vao be"]]],
+["Nöd",[
+["Hjälp!","Cứu tôi với!","kö toj vöj"],
+["Ring ambulans","Gọi xe cứu thương","goj se kö thöng"],
+["Sjukhus","Bệnh viện","benj vi-en"],
+["Apotek","Nhà thuốc","nja thoök"],
+["Barnet har feber","Bé bị sốt","be bi sot"],
+["Barnet kräks / har diarré","Bé bị ói / bị tiêu chảy","be bi oj / bi ti-eo tjaj"],
+["Jag är allergisk mot …","Tôi bị dị ứng với …","toj bi zi öng vöj"],
+["Det gör ont här","Đau ở đây","dau ö daj"],
+["Polisen","Công an","kong an"]]]
+];
+const NUM=[[1,"một"],[2,"hai"],[3,"ba"],[4,"bốn"],[5,"năm"],[6,"sáu"],[7,"bảy"],[8,"tám"],[9,"chín"],[10,"mười"],[20,"hai mươi"],[50,"năm mươi"],[100,"một trăm"],["1 000","một ngàn"],["10 000","mười ngàn"],["100 000","một trăm ngàn"]];
+const T=[
+["Tilltal efter ålder","Pronomen ändras med ålder: anh/chị till lite äldre, em till yngre, chú/cô till föräldrars ålder, ông/bà till äldre. Fel tilltal är inte farligt, men rätt tilltal märks."],
+["Två händer","Ge och ta emot saker, pengar och visitkort med båda händerna, särskilt med äldre."],
+["Familjemåltid","Vänta tills den äldsta börjar. Säg \"mời\" (varsågod) till de äldre innan du äter. Man lägger gärna mat i varandras skålar."],
+["Ätpinnar","Stick aldrig ner pinnarna lodrätt i riset, det påminner om rökelse vid begravning. Peka inte med dem."],
+["Skor","Ta av skorna i hem, ofta i små butiker och spa, och i tempel. Titta efter skohög vid dörren."],
+["Tempel och pagoder","Täck axlar och knän. Peka inte fötterna mot altaret och gå inte mellan någon som ber och altaret."],
+["Huvud och fötter","Rör inte vuxnas huvuden. Folk kommer däremot gärna nypa barnets kinder och vilja hålla henne, det är vänlighet. Säg vänligt nej om ni inte vill."],
+["Ansikte","Höj inte rösten vid problem. Ett lugnt leende och tålamod löser mer än ilska, som gör att den andra förlorar ansiktet."],
+["Pruta","Pruta på marknader och hos gatuförsäljare, inte i butiker med fasta priser eller på restaurang. Börja runt hälften på turistmarknader."],
+["Dricks","Inte förväntat på enkla ställen. Avrunda gärna. Lite dricks till guider, chaufförer och spa uppskattas."],
+["Sedlar","20 000 och 500 000 đồng är båda blå och lätta att blanda ihop. Priser sägs ofta i tusental: \"50k\" = 50 000 đ."],
+["Korsa gatan","Gå långsamt och jämnt, spring inte och stanna inte tvärt. Mopederna läser din takt och kör runt dig."],
+["Taxi","Använd Grab-appen, priset är bestämt i förväg. Taxi på gatan: Vinasun eller Mai Linh."],
+["Vatten och is","Drick inte kranvatten. Isen på restauranger och kaféer är normalt fabriksis och okej."],
+["Dialekt","Saigon, Phu Quoc och Da Lat talar sydlig dialekt, Da Nang centralvietnamesiska. Sidan visar sydliga ord först där de skiljer sig."],
+["Väder (ungefärligt)","Saigon och Phu Quoc: torrt och varmt. Da Nang: regnperiod, svalare. Da Lat: kalla kvällar, ta med jacka."]
+];
+const SOS=[["Polis","113"],["Brandkår","114"],["Ambulans","115"]];
+const TABS=["Allt",...P.map(p=>p[0]),"Siffror","Seder"];
+let tab="Allt";
+try{tab=localStorage.getItem("vn_tab")||"Allt"}catch(e){}
+if(!TABS.includes(tab))tab="Allt";
+let rate=2700;
+try{rate=+localStorage.getItem("vn_rate")||2700}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+const tabs=document.getElementById("tabs"),main=document.getElementById("main"),q=document.getElementById("q");
+function drawTabs(){tabs.innerHTML=TABS.map(t=>`<button aria-pressed="${t===tab}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}
+let idx=[];
+function phrase(r){idx.push(r);const i=idx.length-1;return `<div class="ph"><div class="sv">${esc(r[0])}</div><div class="vi">${esc(r[1])}</div><div class="pr">ungefär: ${esc(r[2])}</div>${r[3]?`<div class="alt">${esc(r[3])}</div>`:""}<div class="btns"><button data-big="${i}" aria-label="Visa stort">Visa</button><button data-say="${i}" aria-label="Läs upp">Läs</button></div></div>`}
+function render(){
+idx=[];const s=norm(q.value.trim());let h="";
+const showAll=tab==="Allt"||s;
+for(const [name,rows] of P){
+if(!showAll&&tab!==name)continue;
+const r=s?rows.filter(x=>norm(x.join(" ")).includes(s)):rows;
+if(!r.length)continue;
+h+=`<h2>${esc(name)}</h2>`+r.map(phrase).join("");
+}
+if((tab==="Siffror"||tab==="Allt")&&!s){
+h+=`<h2>Siffror och pengar</h2><p class="note">Söder säger ngàn för tusen, norr nghìn.</p><div class="num">${NUM.map(n=>`<div><b>${esc(n[0])}</b>${esc(n[1])}</div>`).join("")}</div>
+<div class="conv"><label for="vnd">Pris i đồng</label><input id="vnd" inputmode="numeric" placeholder="t.ex. 50000"><label for="rate">Đồng per krona (kolla dagens kurs)</label><input id="rate" inputmode="decimal" value="${esc(rate)}"><div class="out" id="out">0 kr</div></div>`;
+}
+if((tab==="Seder"||tab==="Allt")||s){
+const t=s?T.filter(x=>norm(x.join(" ")).includes(s)):T;
+if(t.length)h+=`<h2>Seder och bra att veta</h2>`+t.map(x=>`<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("");
+}
+if(!s&&(tab==="Nöd"||tab==="Allt"))h+=`<h2>Nödnummer</h2>`+SOS.map(x=>`<div class="tip"><b>${esc(x[0])}: ${esc(x[1])}</b></div>`).join("");
+main.innerHTML=h||`<p class="empty">Inget hittades.</p>`;
+const v=document.getElementById("vnd"),rt=document.getElementById("rate"),o=document.getElementById("out");
+if(v){const c=()=>{const n=+(v.value.replace(/[^\d]/g,""))||0;const r=+rt.value.replace(",",".")||rate;rate=r;try{localStorage.setItem("vn_rate",r)}catch(e){}o.textContent=(n/r).toLocaleString("sv-SE",{maximumFractionDigits:n/r<10?1:0})+" kr"};v.oninput=c;rt.oninput=c;}
+}
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;try{localStorage.setItem("vn_tab",tab)}catch(x){}q.value="";drawTabs();render();window.scrollTo(0,0)});
+q.addEventListener("input",render);
+const big=document.getElementById("big");
+main.addEventListener("click",e=>{
+const b=e.target.closest("button");if(!b)return;
+if(b.dataset.big){const r=idx[+b.dataset.big];document.getElementById("bigv").textContent=r[1];document.getElementById("bigs").textContent=r[0];big.classList.add("on")}
+if(b.dataset.say){const r=idx[+b.dataset.say];try{const u=new SpeechSynthesisUtterance(r[1].replace(/…/g,""));u.lang="vi-VN";u.rate=.8;const vv=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("vi"));if(vv)u.voice=vv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){b.textContent="–"}}
+});
+document.getElementById("bigx").addEventListener("click",()=>big.classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")big.classList.remove("on")});
+drawTabs();render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body></html>
