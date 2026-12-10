@@ -64,6 +64,7 @@ h2{font-size:22px;margin:22px 0 8px}
 .pt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .pt td:last-child{text-align:right;white-space:nowrap;font-weight:600}
 .pt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.add.sec{background:var(--ink);color:var(--bg);margin-top:8px}
 .add{margin-top:12px;min-height:44px;width:100%;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
 .ph a,.tip a{color:var(--red)}
 #big .v{overflow-wrap:anywhere}
@@ -90,6 +91,7 @@ const P=[
 ["Det här är mormor / morfar","Đây là bà ngoại / ông ngoại","daj la ba ngwaj / ong ngwaj"],
 ["Jättegott! Jag tar mer","Ngon quá! Con ăn thêm","ngån kwa kon an them"],
 ["Jag är mätt","Con no rồi","kon nå roj"],
+["Tack för maten, det var jättegott","Con cảm ơn, ngon lắm","kon kam ön ngån lam"],
 ["Jag gillar den här rätten","Con thích món này","kon thitj mån naj"],
 ["Skål för er hälsa","Chúc ba mẹ sức khỏe","tjok ba me sök khwe"],
 ["Ett, två, tre, skål!","Một, hai, ba, dô!","mot haj ba zå"],
@@ -105,6 +107,7 @@ const P=[
 ["Förlåt / Ursäkta","Xin lỗi","sin loj"],
 ["Ja","Dạ","za"],
 ["Nej","Không","khong"],
+["Nej tack","Không, cảm ơn","khong kam ön"],
 ["Jag förstår inte","Tôi không hiểu","toj khong hi-eo"],
 ["Jag är svensk","Tôi là người Thụy Điển","toj la ngoj thoj di-en"],
 ["Var är toaletten?","Nhà vệ sinh ở đâu?","nja ve sinj ö dau"]]],
@@ -239,7 +242,7 @@ idx=[];const s=norm(q.value.trim());let h="";
 if(tab==="Start"&&!s)h+=`<div class="grid">${TABS.slice(1).map(t=>`<button data-go="${esc(t)}"><b>${esc(t)}</b><span>${esc(DESC[t]||"")}</span></button>`).join("")}</div>`;
 if(on("Mina",s)){const fav=P.flatMap(p=>p[1]).filter(r=>FAV.includes(r[1])&&has(s,r));const own=OWN.map((o,i)=>[o.sv,o.vi,"",i]).filter(r=>has(s,r.slice(0,2)));
 if(fav.length||own.length||!s)h+=`<h2>Mina fraser</h2>`+fav.map(r=>phrase(r)).join("")+own.map(r=>phrase(r,r[3])).join("")+(!s&&!fav.length&&!own.length?`<p class="note">Tryck på stjärnan vid en fras så hamnar den här.</p>`:"");
-if(!s)h+=`<div class="conv"><label for="osv">Egen fras på svenska</label><input id="osv" autocomplete="off"><label for="ovi">På vietnamesiska</label><input id="ovi" autocomplete="off"><button id="addO" class="add">Spara fras</button></div>`}
+if(!s)h+=`<div class="conv"><label for="osv">Ny fras på svenska</label><input id="osv" autocomplete="off"><button id="trO" class="add sec">Översätt</button><label for="ovi">På vietnamesiska (kan ändras)</label><input id="ovi" autocomplete="off"><p class="note" id="trN">Översättningen görs automatiskt och kräver nät. Visa gärna för någon som kan språket.</p><button id="addO" class="add">Spara fras</button></div>`}
 if(tab==="Adress"&&!s){
 h+=`<h2>Adresser</h2><p class="note">Sparas bara i den här telefonen. Tryck Visa och vänd skärmen mot chauffören.</p>`+
 (AD.length?AD.map((a,i)=>`<div class="ph"><div class="sv">${esc(a.n)}</div><div class="vi">${esc(a.a)}</div><div class="btns">${bigBtn("Cho tôi đến địa chỉ này. Cảm ơn!",a.a)}<button data-del="${i}" aria-label="Ta bort">Ta bort</button></div></div>`).join(""):`<p class="note">Inga adresser än. Be gärna Tao skriva in dem på vietnamesiska.</p>`)+
@@ -263,6 +266,12 @@ if(on("Seder",s)){const t=T.filter(x=>has(s,x));if(t.length)h+=`<h2>Seder och br
 main.innerHTML=h||`<p class="empty">Inget hittades.</p>`;
 const v=document.getElementById("vnd"),rt=document.getElementById("rate"),o=document.getElementById("out");
 if(v){const c=()=>{const n=+(v.value.replace(/[^\d]/g,""))||0;const r=+rt.value.replace(",",".")||rate;rate=r;try{localStorage.setItem("vn_rate",r)}catch(e){}o.textContent=kr(n)};v.oninput=c;rt.oninput=c;}
+const tb=document.getElementById("trO");
+if(tb)tb.onclick=async()=>{const sv=document.getElementById("osv").value.trim(),n=document.getElementById("trN");if(!sv)return;tb.textContent="Översätter…";
+try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(sv)+"&langpair=sv|vi");const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;
+if(t&&j.responseStatus==200){document.getElementById("ovi").value=t;n.textContent="Maskinöversatt. Kontrollera gärna i Google Translate innan du sparar."}else throw 0}
+catch(e){n.textContent="Gick inte att översätta. Har du nät? Annars: översätt i Google Translate och klistra in här."}
+tb.textContent="Översätt"};
 const ob=document.getElementById("addO");
 if(ob)ob.onclick=()=>{const a=document.getElementById("osv").value.trim(),b=document.getElementById("ovi").value.trim();if(!b)return;OWN.push({sv:a||"Egen fras",vi:b});saveF();render()};
 const ab=document.getElementById("addA");
